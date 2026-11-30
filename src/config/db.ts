@@ -53,6 +53,4 @@ export const createTables = async () => {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
-
-  console.log("Tables are ready");
 };
