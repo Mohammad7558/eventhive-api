@@ -10,7 +10,6 @@ export const pool = new Pool({
   ssl: isLocal ? false : { rejectUnauthorized: false },
 });
 
-// this function creates all the tables when the server starts
 export const createTables = async () => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
