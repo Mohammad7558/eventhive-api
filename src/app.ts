@@ -3,8 +3,7 @@ import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 import { authRoutes } from "./modules/auth/auth.route";
 import { eventRoutes } from "./modules/event/event.route";
 import { bookingRoutes } from "./modules/booking/booking.route";
-// import { bookingRoutes } from "./modules/booking/booking.route";
-// import { eventRoutes } from "./modules/event/event.route";
+
 
 const app = express();
 
