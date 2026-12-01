@@ -3,7 +3,7 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import { env } from "../config/env";
 import { AppError } from "../utils/AppError";
 
-// checks the token and puts the user info inside req.user
+
 export const authenticate = (req: Request, res: Response, next: NextFunction) => {
   const header = req.headers.authorization;
 
@@ -11,7 +11,6 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
     return next(new AppError("Authentication token is missing", 401));
   }
 
-  // token can come as "Bearer <token>" or only "<token>"
   let token = header;
   if (header.startsWith("Bearer ")) {
     token = header.split(" ")[1];
@@ -39,7 +38,6 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
   }
 };
 
-// only lets the given roles go forward. Example: authorizeRoles("organizer")
 export const authorizeRoles = (...roles: string[]) => {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user || !roles.includes(req.user.role)) {

@@ -21,7 +21,6 @@ export const validateSignup = (body: any) => {
     });
   }
 
-  // role is optional, but if it is sent it must be one of these two
   if (body.role !== undefined) {
     if (body.role !== "attendee" && body.role !== "organizer") {
       errors.push({
