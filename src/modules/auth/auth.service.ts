@@ -15,7 +15,6 @@ const signup = async (body: any) => {
   const email = body.email.trim();
   const role = body.role === undefined ? "attendee" : body.role;
 
-  // check if the email is already used
   const existingUser = await pool.query(
     "SELECT id FROM users WHERE LOWER(email) = LOWER($1)",
     [email]
@@ -24,8 +23,6 @@ const signup = async (body: any) => {
   if (existingUser.rows.length > 0) {
     throw new AppError("Email is already registered", 409);
   }
-
-  // never save the plain password
   const hashedPassword = await bcrypt.hash(body.password, 10);
 
   const result = await pool.query(
@@ -49,7 +46,6 @@ const login = async (body: any) => {
     [body.email.trim()]
   );
 
-  // same message for wrong email and wrong password
   if (result.rows.length === 0) {
     throw new AppError("Invalid email or password", 401);
   }
