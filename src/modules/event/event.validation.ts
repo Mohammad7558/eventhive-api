@@ -9,7 +9,6 @@ const MAX_PRICE = 99999999.99;
 export const validateEvent = (body: any, isUpdate: boolean) => {
   const errors: FieldError[] = [];
 
-  // in update, we skip the fields that are not sent
   const needCheck = (value: any) => {
     if (isUpdate === false) {
       return true;

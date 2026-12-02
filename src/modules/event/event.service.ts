@@ -1,14 +1,13 @@
-import { pool } from "../../config/db";
-import { AppError } from "../../utils/AppError";
-import { validateEvent } from "./event.validation";
+import { pool } from '../../config/db';
+import { AppError } from '../../utils/AppError';
+import { validateEvent } from './event.validation';
 
 const createEvent = async (organizerId: number, body: any) => {
   const errors = validateEvent(body, false);
   if (errors.length > 0) {
-    throw new AppError("Validation Error", 400, errors);
+    throw new AppError('Validation Error', 400, errors);
   }
 
-  // available_seats starts the same as total_seats
   const result = await pool.query(
     `INSERT INTO events
       (title, description, category, date, location, total_seats, available_seats, price, organizer_id)
@@ -30,15 +29,14 @@ const createEvent = async (organizerId: number, body: any) => {
 };
 
 const getAllEvents = async (search: any) => {
-  // no search -> send all events
-  if (typeof search !== "string" || search.trim() === "") {
+  if (typeof search !== 'string' || search.trim() === '') {
     const result = await pool.query(
-      "SELECT * FROM events ORDER BY created_at DESC, id DESC"
+      'SELECT * FROM events ORDER BY created_at DESC, id DESC'
     );
     return result.rows;
   }
 
-  const searchText = "%" + search.trim() + "%";
+  const searchText = '%' + search.trim() + '%';
 
   const result = await pool.query(
     `SELECT * FROM events
@@ -60,7 +58,7 @@ const getEventById = async (eventId: number) => {
   );
 
   if (result.rows.length === 0) {
-    throw new AppError("Event not found", 404);
+    throw new AppError('Event not found', 404);
   }
 
   const row = result.rows[0];
@@ -87,39 +85,33 @@ const getEventById = async (eventId: number) => {
 };
 
 const updateEvent = async (eventId: number, userId: number, body: any) => {
-  // 1. does the event exist?
-  const eventResult = await pool.query("SELECT * FROM events WHERE id = $1", [
+  const eventResult = await pool.query('SELECT * FROM events WHERE id = $1', [
     eventId,
   ]);
 
   if (eventResult.rows.length === 0) {
-    throw new AppError("Event not found", 404);
+    throw new AppError('Event not found', 404);
   }
 
   const event = eventResult.rows[0];
 
-  // 2. is this user the owner?
   if (event.organizer_id !== userId) {
-    throw new AppError("You can only update your own events", 403);
+    throw new AppError('You can only update your own events', 403);
   }
 
-  // 3. check the body
   const errors = validateEvent(body, true);
   if (errors.length > 0) {
-    throw new AppError("Validation Error", 400, errors);
+    throw new AppError('Validation Error', 400, errors);
   }
 
-  // 4. build the SET part of the query
-  // the column names come from this fixed list (not from the user), so it is safe
-  // the values always go through $1, $2, ... so SQL injection is not possible
   const allowedFields = [
-    "title",
-    "description",
-    "category",
-    "date",
-    "location",
-    "total_seats",
-    "price",
+    'title',
+    'description',
+    'category',
+    'date',
+    'location',
+    'total_seats',
+    'price',
   ];
 
   const setParts: string[] = [];
@@ -129,16 +121,15 @@ const updateEvent = async (eventId: number, userId: number, body: any) => {
     if (body[field] !== undefined) {
       let value = body[field];
 
-      if (typeof value === "string") {
+      if (typeof value === 'string') {
         value = value.trim();
       }
 
       values.push(value);
-      setParts.push(field + " = $" + values.length);
+      setParts.push(field + ' = $' + values.length);
     }
   }
 
-  // 5. if total_seats changed, we need to calculate available_seats again
   if (body.total_seats !== undefined) {
     const soldResult = await pool.query(
       `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
@@ -152,26 +143,25 @@ const updateEvent = async (eventId: number, userId: number, body: any) => {
 
     if (newAvailableSeats < 0) {
       throw new AppError(
-        "Total seats cannot be less than the tickets already sold",
+        'Total seats cannot be less than the tickets already sold',
         400
       );
     }
 
     values.push(newAvailableSeats);
-    setParts.push("available_seats = $" + values.length);
+    setParts.push('available_seats = $' + values.length);
   }
 
-  setParts.push("updated_at = NOW()");
+  setParts.push('updated_at = NOW()');
 
-  // the last value is the event id
   values.push(eventId);
 
   const query =
-    "UPDATE events SET " +
-    setParts.join(", ") +
-    " WHERE id = $" +
+    'UPDATE events SET ' +
+    setParts.join(', ') +
+    ' WHERE id = $' +
     values.length +
-    " RETURNING *";
+    ' RETURNING *';
 
   const result = await pool.query(query, values);
 
@@ -179,21 +169,20 @@ const updateEvent = async (eventId: number, userId: number, body: any) => {
 };
 
 const deleteEvent = async (eventId: number, userId: number) => {
-  const eventResult = await pool.query("SELECT * FROM events WHERE id = $1", [
+  const eventResult = await pool.query('SELECT * FROM events WHERE id = $1', [
     eventId,
   ]);
 
   if (eventResult.rows.length === 0) {
-    throw new AppError("Event not found", 404);
+    throw new AppError('Event not found', 404);
   }
 
   const event = eventResult.rows[0];
 
   if (event.organizer_id !== userId) {
-    throw new AppError("You can only delete your own events", 403);
+    throw new AppError('You can only delete your own events', 403);
   }
 
-  // we can not delete an event if somebody has a confirmed booking
   const bookingResult = await pool.query(
     `SELECT COUNT(*)::int AS total
      FROM bookings
@@ -202,11 +191,14 @@ const deleteEvent = async (eventId: number, userId: number) => {
   );
 
   if (bookingResult.rows[0].total > 0) {
-    throw new AppError("Cannot delete an event that has confirmed bookings", 400);
+    throw new AppError(
+      'Cannot delete an event that has confirmed bookings',
+      400
+    );
   }
 
   // cancelled bookings are deleted automatically (ON DELETE CASCADE)
-  await pool.query("DELETE FROM events WHERE id = $1", [eventId]);
+  await pool.query('DELETE FROM events WHERE id = $1', [eventId]);
 
   return null;
 };

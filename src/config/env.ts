@@ -9,7 +9,6 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
 };
 
-// stop the app early if something important is missing
 if (!env.databaseUrl) {
   throw new Error("DATABASE_URL is missing in the .env file");
 }

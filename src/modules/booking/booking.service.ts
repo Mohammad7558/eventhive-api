@@ -12,14 +12,12 @@ const createBooking = async (userId: number, body: any) => {
   const eventId = body.event_id;
   const ticketsBooked = body.tickets_booked;
 
-  // we use a transaction here, because we change two tables
-  // (if one fails, nothing is saved)
+
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // FOR UPDATE locks the row, so two people can not take the last seat together
     const eventResult = await client.query(
       "SELECT * FROM events WHERE id = $1 FOR UPDATE",
       [eventId]
@@ -89,7 +87,7 @@ const getMyBookings = async (userId: number) => {
     [userId]
   );
 
-  // put the event details inside an "event" object
+
   const bookings = [];
 
   for (const row of result.rows) {
@@ -155,7 +153,7 @@ const cancelBooking = async (bookingId: number, userId: number) => {
       [bookingId]
     );
 
-    // give the seats back to the event
+
     await client.query(
       `UPDATE events
        SET available_seats = available_seats + $1, updated_at = NOW()
