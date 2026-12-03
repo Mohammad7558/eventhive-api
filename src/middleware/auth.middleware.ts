@@ -13,7 +13,7 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
 
   let token = header;
   if (header.startsWith("Bearer ")) {
-    token = header.split(" ")[1];
+    token = header.split(" ")[1] ?? "";
   }
 
   if (!token) {

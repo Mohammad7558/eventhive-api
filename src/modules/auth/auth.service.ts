@@ -57,9 +57,10 @@ const login = async (body: any) => {
     throw new AppError("Invalid email or password", 401);
   }
 
-  const token = jwt.sign({ id: user.id, role: user.role }, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn as jwt.SignOptions["expiresIn"],
-  });
+  const signOptions: jwt.SignOptions = {
+    expiresIn: env.jwtExpiresIn as NonNullable<jwt.SignOptions["expiresIn"]>,
+  };
+  const token = jwt.sign({ id: user.id, role: user.role }, env.jwtSecret, signOptions);
 
   return {
     token: token,

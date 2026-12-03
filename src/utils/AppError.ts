@@ -11,6 +11,8 @@ export class AppError extends Error {
   constructor(message: string, statusCode: number, errors?: FieldError[]) {
     super(message);
     this.statusCode = statusCode;
-    this.errors = errors;
+    if (errors !== undefined) {
+      this.errors = errors;
+    }
   }
 }
