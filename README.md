@@ -14,8 +14,8 @@ EventHive is a backend API for an event and ticket booking platform.
 
 | What | Link |
 |------|------|
-| Live API | https://your-app-name.onrender.com 🔴 CHANGE THIS (put your real deployed link) |
-| GitHub Repo | https://github.com/yourusername/eventhive-api 🔴 CHANGE THIS (put your real repo link) |
+| Live API | https://eventhive-api-roan.vercel.app/ |
+| GitHub Repo | https://github.com/Mohammad7558/eventhive-api |
 | Interview Video | https://drive.google.com/your-video-link 🔴 CHANGE THIS (put your video link, make it public) |
 
 ## Tech Stack
