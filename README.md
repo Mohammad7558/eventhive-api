@@ -1,13 +1,9 @@
 # EventHive API
 
-> 🔴 **HOW TO USE THIS FILE:** Search for `🔴 CHANGE THIS` (Ctrl + F). Every place you must edit is marked like that. After you fix them, delete this note and all the `🔴 CHANGE THIS` marks.
-
-## Project Overview 
-
-EventHive is a backend API for an event and ticket booking platform.
+A backend API for an event and ticket booking platform, built with Node.js, TypeScript, Express 5 and PostgreSQL.
 
 - **Organizers** can create, update and delete their own events.
-- **Attendees** can see events, search events, book tickets and cancel their bookings.
+- **Attendees** can browse and search events, book tickets and cancel their bookings.
 - Every event has a number of seats. When someone books tickets the seats go down, and when a booking is cancelled the seats come back. Nobody can book more tickets than the available seats.
 
 ## Live Links
@@ -15,8 +11,19 @@ EventHive is a backend API for an event and ticket booking platform.
 | What | Link |
 |------|------|
 | Live API | https://eventhive-api-roan.vercel.app/ |
-| GitHub Repo | https://github.com/Mohammad7558/eventhive-api |
-| Interview Video | https://drive.google.com/your-video-link 🔴 CHANGE THIS (put your video link, make it public) |
+| GitHub Repository | https://github.com/Mohammad7558/eventhive-api |
+| Interview Video | https://drive.google.com/drive/folders/1f6L5NNF8D92ON48c4SQjwK-90Q2s83vJ?usp=drive_link |
+
+**Base URL for all endpoints:** `https://eventhive-api-roan.vercel.app/api/v1`
+
+## Interview Video
+
+Link: https://drive.google.com/drive/folders/1f6L5NNF8D92ON48c4SQjwK-90Q2s83vJ?usp=drive_link
+
+Questions answered in the video:
+
+1. JWT Authentication Flow
+2. Role-Based Authorization
 
 ## Tech Stack
 
@@ -26,8 +33,8 @@ EventHive is a backend API for an event and ticket booking platform.
 - PostgreSQL with the native `pg` driver (Pool). No ORM is used.
 - JSON Web Token (`jsonwebtoken`) for login tokens
 - `bcrypt` for password hashing
-- Deployed on: Render 🔴 CHANGE THIS (write Vercel or Railway if you used them)
-- Database hosted on: NeonDB 🔴 CHANGE THIS (write Supabase or Aiven if you used them)
+- Deployed on: Vercel
+- Database hosted on: NeonDB
 
 ## Features
 
@@ -81,16 +88,14 @@ A request goes like this: `route -> controller -> service -> database`
 **1. Clone the project and install packages**
 
 ```bash
-git clone https://github.com/yourusername/eventhive-api.git
+git clone https://github.com/Mohammad7558/eventhive-api.git
 cd eventhive-api
 npm install
 ```
 
-🔴 CHANGE THIS (use your real GitHub repo link in the clone command above)
-
 **2. Create the `.env` file**
 
-Copy `.env.example` and rename it to `.env`, then put your own values:
+Copy `.env.example`, rename it to `.env` and put your own values:
 
 ```bash
 PORT=5000
@@ -114,7 +119,7 @@ npm run build
 npm start
 ```
 
-## Environment Variables (.env.example)
+## Environment Variables
 
 | Name | Meaning |
 |------|---------|
@@ -169,33 +174,33 @@ The `errors` array is only sent for validation errors.
 
 ## API Endpoints
 
-Base path: `/api/v1`
-
 | # | Method | Endpoint | Access |
 |---|--------|----------|--------|
-| 1 | POST | `/auth/signup` | Public |
-| 2 | POST | `/auth/login` | Public |
-| 3 | POST | `/events` | Organizer only |
-| 4 | GET | `/events` or `/events?search=text` | Public |
-| 5 | GET | `/events/:id` | Public |
-| 6 | PATCH | `/events/:id` | Organizer who created the event |
-| 7 | DELETE | `/events/:id` | Organizer who created the event |
-| 8 | POST | `/bookings` | Any logged in user |
-| 9 | GET | `/bookings` | Any logged in user |
-| 10 | PATCH | `/bookings/:id/cancel` | Owner of the booking |
+| 1 | POST | `/api/v1/auth/signup` | Public |
+| 2 | POST | `/api/v1/auth/login` | Public |
+| 3 | POST | `/api/v1/events` | Organizer only |
+| 4 | GET | `/api/v1/events` or `/api/v1/events?search=text` | Public |
+| 5 | GET | `/api/v1/events/:id` | Public |
+| 6 | PATCH | `/api/v1/events/:id` | Organizer who created the event |
+| 7 | DELETE | `/api/v1/events/:id` | Organizer who created the event |
+| 8 | POST | `/api/v1/bookings` | Any logged in user |
+| 9 | GET | `/api/v1/bookings` | Any logged in user |
+| 10 | PATCH | `/api/v1/bookings/:id/cancel` | Owner of the booking |
+
+The request and response bodies below are examples that show the structure of the data.
 
 ---
 
 ### 1. User Registration
 
-`POST /api/v1/auth/signup` (Public)
+`POST https://eventhive-api-roan.vercel.app/api/v1/auth/signup` (Public)
 
 **Request body:**
 
 ```json
 {
-  "name": "Sarah Connor",
-  "email": "sarah@eventhive.com",
+  "name": "Example Organizer",
+  "email": "organizer@example.com",
   "password": "securePassword123",
   "role": "organizer"
 }
@@ -211,11 +216,11 @@ Base path: `/api/v1`
   "message": "User registered successfully",
   "data": {
     "id": 1,
-    "name": "Sarah Connor",
-    "email": "sarah@eventhive.com",
+    "name": "Example Organizer",
+    "email": "organizer@example.com",
     "role": "organizer",
-    "created_at": "2026-11-15T09:00:00.000Z",
-    "updated_at": "2026-11-15T09:00:00.000Z"
+    "created_at": "2026-12-04T09:00:00.000Z",
+    "updated_at": "2026-12-04T09:00:00.000Z"
   }
 }
 ```
@@ -226,13 +231,13 @@ Base path: `/api/v1`
 
 ### 2. User Login
 
-`POST /api/v1/auth/login` (Public)
+`POST https://eventhive-api-roan.vercel.app/api/v1/auth/login` (Public)
 
 **Request body:**
 
 ```json
 {
-  "email": "sarah@eventhive.com",
+  "email": "organizer@example.com",
   "password": "securePassword123"
 }
 ```
@@ -247,8 +252,8 @@ Base path: `/api/v1`
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
     "user": {
       "id": 1,
-      "name": "Sarah Connor",
-      "email": "sarah@eventhive.com",
+      "name": "Example Organizer",
+      "email": "organizer@example.com",
       "role": "organizer"
     }
   }
@@ -261,7 +266,7 @@ Base path: `/api/v1`
 
 ### 3. Create Event
 
-`POST /api/v1/events` (Organizer only)
+`POST https://eventhive-api-roan.vercel.app/api/v1/events` (Organizer only)
 
 **Header:** `Authorization: Bearer <JWT_TOKEN>`
 
@@ -298,8 +303,8 @@ The `organizer_id` is taken from the token, not from the body. `available_seats`
     "available_seats": 50,
     "price": "1500.00",
     "organizer_id": 1,
-    "created_at": "2026-11-15T10:30:00.000Z",
-    "updated_at": "2026-11-15T10:30:00.000Z"
+    "created_at": "2026-12-04T10:30:00.000Z",
+    "updated_at": "2026-12-04T10:30:00.000Z"
   }
 }
 ```
@@ -310,7 +315,9 @@ The `organizer_id` is taken from the token, not from the body. `available_seats`
 
 ### 4. Get All Events
 
-`GET /api/v1/events` or `GET /api/v1/events?search=TypeScript` (Public)
+`GET https://eventhive-api-roan.vercel.app/api/v1/events` (Public)
+
+Search example: `GET https://eventhive-api-roan.vercel.app/api/v1/events?search=typescript`
 
 - `search` is optional. It looks in title and description, and it ignores big or small letters.
 - Without `search`, all events are returned, newest first.
@@ -333,8 +340,8 @@ The `organizer_id` is taken from the token, not from the body. `available_seats`
       "available_seats": 50,
       "price": "1500.00",
       "organizer_id": 1,
-      "created_at": "2026-11-15T10:30:00.000Z",
-      "updated_at": "2026-11-15T10:30:00.000Z"
+      "created_at": "2026-12-04T10:30:00.000Z",
+      "updated_at": "2026-12-04T10:30:00.000Z"
     }
   ]
 }
@@ -346,7 +353,7 @@ If nothing is found, it returns `200` with `"data": []`.
 
 ### 5. Get Single Event
 
-`GET /api/v1/events/:id` (Public)
+`GET https://eventhive-api-roan.vercel.app/api/v1/events/1` (Public)
 
 **Success (200):**
 
@@ -367,11 +374,11 @@ If nothing is found, it returns `200` with `"data": []`.
     "organizer_id": 1,
     "organizer": {
       "id": 1,
-      "name": "Sarah Connor",
-      "email": "sarah@eventhive.com"
+      "name": "Example Organizer",
+      "email": "organizer@example.com"
     },
-    "created_at": "2026-11-15T10:30:00.000Z",
-    "updated_at": "2026-11-15T10:30:00.000Z"
+    "created_at": "2026-12-04T10:30:00.000Z",
+    "updated_at": "2026-12-04T10:30:00.000Z"
   }
 }
 ```
@@ -382,7 +389,7 @@ If nothing is found, it returns `200` with `"data": []`.
 
 ### 6. Update Event
 
-`PATCH /api/v1/events/:id` (Organizer who created the event)
+`PATCH https://eventhive-api-roan.vercel.app/api/v1/events/1` (Organizer who created the event)
 
 **Header:** `Authorization: Bearer <JWT_TOKEN>`
 
@@ -403,7 +410,7 @@ Example: an event has 50 seats and 10 are sold. If you change `total_seats` to 6
 
 Changing the price only affects new bookings. Old bookings keep their old `total_price`.
 
-**Success (200):**
+**Success (200):** (this example assumes no tickets were sold yet)
 
 ```json
 {
@@ -420,8 +427,8 @@ Changing the price only affects new bookings. Old bookings keep their old `total
     "available_seats": 60,
     "price": "1500.00",
     "organizer_id": 1,
-    "created_at": "2026-11-15T10:30:00.000Z",
-    "updated_at": "2026-11-15T11:00:00.000Z"
+    "created_at": "2026-12-04T10:30:00.000Z",
+    "updated_at": "2026-12-04T11:00:00.000Z"
   }
 }
 ```
@@ -432,7 +439,7 @@ Changing the price only affects new bookings. Old bookings keep their old `total
 
 ### 7. Delete Event
 
-`DELETE /api/v1/events/:id` (Organizer who created the event)
+`DELETE https://eventhive-api-roan.vercel.app/api/v1/events/1` (Organizer who created the event)
 
 **Header:** `Authorization: Bearer <JWT_TOKEN>`
 
@@ -454,7 +461,7 @@ If the event has any `confirmed` booking, it can not be deleted. Cancelled booki
 
 ### 8. Book Event Tickets
 
-`POST /api/v1/bookings` (Any logged in user)
+`POST https://eventhive-api-roan.vercel.app/api/v1/bookings` (Any logged in user)
 
 **Header:** `Authorization: Bearer <JWT_TOKEN>`
 
@@ -488,8 +495,8 @@ If the event has any `confirmed` booking, it can not be deleted. Cancelled booki
     "tickets_booked": 2,
     "total_price": "3000.00",
     "status": "confirmed",
-    "created_at": "2026-11-15T11:15:00.000Z",
-    "updated_at": "2026-11-15T11:15:00.000Z"
+    "created_at": "2026-12-04T11:15:00.000Z",
+    "updated_at": "2026-12-04T11:15:00.000Z"
   }
 }
 ```
@@ -500,7 +507,7 @@ If the event has any `confirmed` booking, it can not be deleted. Cancelled booki
 
 ### 9. Get My Bookings
 
-`GET /api/v1/bookings` (Any logged in user)
+`GET https://eventhive-api-roan.vercel.app/api/v1/bookings` (Any logged in user)
 
 **Header:** `Authorization: Bearer <JWT_TOKEN>`
 
@@ -524,7 +531,7 @@ Returns only the bookings of the logged in user, newest first.
       "tickets_booked": 2,
       "total_price": "3000.00",
       "status": "confirmed",
-      "created_at": "2026-11-15T11:15:00.000Z"
+      "created_at": "2026-12-04T11:15:00.000Z"
     }
   ]
 }
@@ -538,7 +545,7 @@ If there is no booking, it returns `200` with `"data": []`.
 
 ### 10. Cancel Booking
 
-`PATCH /api/v1/bookings/:id/cancel` (Owner of the booking)
+`PATCH https://eventhive-api-roan.vercel.app/api/v1/bookings/1/cancel` (Owner of the booking)
 
 **Header:** `Authorization: Bearer <JWT_TOKEN>`
 
@@ -564,8 +571,8 @@ No request body is needed.
     "tickets_booked": 2,
     "total_price": "3000.00",
     "status": "cancelled",
-    "created_at": "2026-11-15T11:15:00.000Z",
-    "updated_at": "2026-11-15T12:00:00.000Z"
+    "created_at": "2026-12-04T11:15:00.000Z",
+    "updated_at": "2026-12-04T12:00:00.000Z"
   }
 }
 ```
@@ -589,17 +596,12 @@ No request body is needed.
 
 ## Deployment Notes
 
-- Build command: `npm install --include=dev && npm run build`
-- Start command: `npm start`
-- Add these environment variables in the hosting dashboard: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`
-- 🔴 CHANGE THIS (if you deployed on Vercel or Railway, change the commands above to match your platform)
-
-## Interview Video
-
-Link: https://drive.google.com/your-video-link 🔴 CHANGE THIS (same video link as above)
-
-Questions answered in the video: 🔴 CHANGE THIS (write the 2 questions you picked, for example "JWT Authentication Flow" and "SQL Injection & Parameterized Queries")
+- The backend is deployed on **Vercel** and the database is hosted on **NeonDB**.
+- Add these environment variables in the Vercel project settings: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`
+- The database tables are created when the server starts locally (`npm run dev`), so run the project locally once with the NeonDB `DATABASE_URL` before using the live API.
 
 ## Author
 
-Name: Mohammod bin amin
+Mohammod bin amin
+
+GitHub: https://github.com/Mohammad7558
